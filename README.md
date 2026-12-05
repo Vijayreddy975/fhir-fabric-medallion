@@ -28,10 +28,10 @@ Control tables: `ctl_api_call_log`, `ctl_pipeline_run_log`, `ctl_watermark`, `ct
 
 | Path | Contents |
 |---|---|
-| `fabric/` | Fabric items synced through workspace Git integration: the 5 notebooks, the pipeline, the lakehouse |
+| `notebooks/` | The 5 Fabric notebooks, exported as .ipynb |
 | `sql/gold_views.sql` | Gold layer views |
 | `config/fhir_config.json` | Runtime config, uploaded to `Files/config/` in the lakehouse |
-| `pipeline/pl_fhir_medallion.json` | Pipeline definition for reference (IDs are placeholders) |
+| `pipeline/pl_fhir_medallion.json` | Pipeline definition exported from Fabric (View → Edit JSON code) |
 | `docs/screenshots/` | Run evidence |
 
 ## Notebooks
@@ -106,7 +106,7 @@ Parameters: `start_date`, `end_date`, `max_pages_per_day` (20), `response_format
 `resources` (["Patient","Encounter","Observation","Condition"]).
 
 ```
-ForEach_Resource (sequential, items = resources in order Patient → Encounter → Observation → Condition)
+ForEach1 (sequential, items = resources in order Patient → Encounter → Observation → Condition)
     Ingest_Raw ──success──► Raw_To_Bronze ──success──► Bronze_To_Silver
 ──success──► Run_Summary
 ```
@@ -118,10 +118,10 @@ Each stage writes Succeeded/Failed with row counts and the error text to `ctl_pi
 
 1. Create a workspace on the trial capacity, and a Lakehouse `Fabric_Learning`.
 2. In the lakehouse, upload `config/fhir_config.json` to `Files/config/`.
-3. Create the notebooks in the workspace (or import them from `fabric/`).
+3. Import the notebooks from `notebooks/` (Workspace → Import → Notebook → From this computer).
 4. Open each notebook and attach `Fabric_Learning` as the default lakehouse.
 5. Run `nb_01_ingest_raw` → `nb_02` → `nb_03` manually once for Patient to check, then build the pipeline (below).
-6. Create pipeline `pl_fhir_medallion` as described above (or paste `pipeline/pl_fhir_medallion.json` in the JSON view and replace the `<..._ID>` placeholders).
+6. Create pipeline `pl_fhir_medallion` as described above. `pipeline/pl_fhir_medallion.json` is the exported definition; its notebook and workspace IDs point to the original workspace, so re-select the notebooks in each activity after importing.
 7. Run the pipeline. Run it again the next day (or with a later `end_date`) to see incremental loads and SCD2 versions.
 8. Open the lakehouse SQL analytics endpoint → New SQL query → run `sql/gold_views.sql`.
 9. Optional: Power BI report on the gold views.
