@@ -1,0 +1,211 @@
+{
+  "name": "pl_fhir_medallion",
+  "properties": {
+    "description": "FHIR incremental load: Patient -> Encounter -> Observation -> Condition, raw -> bronze -> silver (SCD2), then run summary.",
+    "parameters": {
+      "start_date": {
+        "type": "string",
+        "defaultValue": ""
+      },
+      "end_date": {
+        "type": "string",
+        "defaultValue": ""
+      },
+      "max_pages_per_day": {
+        "type": "int",
+        "defaultValue": 20
+      },
+      "response_format": {
+        "type": "string",
+        "defaultValue": "json"
+      },
+      "resources": {
+        "type": "array",
+        "defaultValue": [
+          "Patient",
+          "Encounter",
+          "Observation",
+          "Condition"
+        ]
+      }
+    },
+    "activities": [
+      {
+        "name": "ForEach_Resource",
+        "type": "ForEach",
+        "dependsOn": [],
+        "typeProperties": {
+          "isSequential": true,
+          "items": {
+            "value": "@pipeline().parameters.resources",
+            "type": "Expression"
+          },
+          "activities": [
+            {
+              "name": "Ingest_Raw",
+              "type": "TridentNotebook",
+              "dependsOn": [],
+              "policy": {
+                "timeout": "0.02:00:00",
+                "retry": 1,
+                "retryIntervalInSeconds": 60
+              },
+              "typeProperties": {
+                "notebookId": "<NB_01_INGEST_RAW_ID>",
+                "workspaceId": "<WORKSPACE_ID>",
+                "parameters": {
+                  "resource_type": {
+                    "value": {
+                      "value": "@item()",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "start_date": {
+                    "value": {
+                      "value": "@pipeline().parameters.start_date",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "end_date": {
+                    "value": {
+                      "value": "@pipeline().parameters.end_date",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "run_id": {
+                    "value": {
+                      "value": "@pipeline().RunId",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "max_pages_per_day": {
+                    "value": {
+                      "value": "@pipeline().parameters.max_pages_per_day",
+                      "type": "Expression"
+                    },
+                    "type": "int"
+                  },
+                  "response_format": {
+                    "value": {
+                      "value": "@pipeline().parameters.response_format",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "name": "Raw_To_Bronze",
+              "type": "TridentNotebook",
+              "dependsOn": [
+                {
+                  "activity": "Ingest_Raw",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ],
+              "policy": {
+                "timeout": "0.02:00:00",
+                "retry": 1,
+                "retryIntervalInSeconds": 60
+              },
+              "typeProperties": {
+                "notebookId": "<NB_02_RAW_TO_BRONZE_ID>",
+                "workspaceId": "<WORKSPACE_ID>",
+                "parameters": {
+                  "resource_type": {
+                    "value": {
+                      "value": "@item()",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "run_id": {
+                    "value": {
+                      "value": "@pipeline().RunId",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "name": "Bronze_To_Silver",
+              "type": "TridentNotebook",
+              "dependsOn": [
+                {
+                  "activity": "Raw_To_Bronze",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ],
+              "policy": {
+                "timeout": "0.02:00:00",
+                "retry": 1,
+                "retryIntervalInSeconds": 60
+              },
+              "typeProperties": {
+                "notebookId": "<NB_03_BRONZE_TO_SILVER_ID>",
+                "workspaceId": "<WORKSPACE_ID>",
+                "parameters": {
+                  "resource_type": {
+                    "value": {
+                      "value": "@item()",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  },
+                  "run_id": {
+                    "value": {
+                      "value": "@pipeline().RunId",
+                      "type": "Expression"
+                    },
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "Run_Summary",
+        "type": "TridentNotebook",
+        "dependsOn": [
+          {
+            "activity": "ForEach_Resource",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.02:00:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 60
+        },
+        "typeProperties": {
+          "notebookId": "<NB_04_RUN_SUMMARY_ID>",
+          "workspaceId": "<WORKSPACE_ID>",
+          "parameters": {
+            "run_id": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "string"
+            }
+          }
+        }
+      }
+    ]
+  }
+}
