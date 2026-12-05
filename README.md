@@ -160,17 +160,33 @@ SCD2 test (simulated change in bronze, gender of patient `MOCK-P034` changed to 
 
 ## Screenshots
 
-`docs/screenshots/`
+**Pipeline run – succeeded (ForEach1 → Run_Summary)**
 
-- `01_pipeline_canvas.png` – pipeline layout
-- `02_pipeline_run.png` – successful run
-- `03_run_summary.png` – ctl_run_summary
-- `04_run_log.png` – ctl_pipeline_run_log
-- `05_raw_folders.png` – Files/raw date folders
-- `06_scd2_history.png` – SCD2 example
-- `07_gold_views.png` – gold views
-- `08_watermark.png` – ctl_watermark after second run
-- `09_report.png` – Power BI report (optional)
+![Pipeline run – succeeded (ForEach1 → Run_Summary)](docs/screenshots/Screenshot%202026-12-04%20125512.png)
+
+**Run summary (ctl_run_summary) – pipeline run vs manual load**
+
+![Run summary (ctl_run_summary) – pipeline run vs manual load](docs/screenshots/Screenshot%202026-12-04%20125556.png)
+
+**Stage log (ctl_pipeline_run_log) – every stage of the run**
+
+![Stage log (ctl_pipeline_run_log) – every stage of the run](docs/screenshots/Screenshot%202026-12-04%20130024.png)
+
+**Watermark (ctl_watermark) after the second pipeline run**
+
+![Watermark (ctl_watermark) after the second pipeline run](docs/screenshots/Screenshot%202026-12-05%20174607.png)
+
+**Loads per run from ctl_api_call_log – run 2 continued from the watermark**
+
+![Loads per run from ctl_api_call_log – run 2 continued from the watermark](docs/screenshots/Screenshot%202026-12-05%20174656.png)
+
+**SCD2 test – simulated change in bronze**
+
+![SCD2 test – simulated change in bronze](docs/screenshots/Screenshot%202026-12-04%20131247.png)
+
+**SCD2 result – old version closed, new version current**
+
+![SCD2 result – old version closed, new version current](docs/screenshots/Screenshot%202026-12-04%20132130.png)
 
 ## Known limitations
 
