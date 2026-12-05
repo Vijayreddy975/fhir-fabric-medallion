@@ -1,211 +1,219 @@
 {
-  "name": "pl_fhir_medallion",
-  "properties": {
-    "description": "FHIR incremental load: Patient -> Encounter -> Observation -> Condition, raw -> bronze -> silver (SCD2), then run summary.",
-    "parameters": {
-      "start_date": {
-        "type": "string",
-        "defaultValue": ""
-      },
-      "end_date": {
-        "type": "string",
-        "defaultValue": ""
-      },
-      "max_pages_per_day": {
-        "type": "int",
-        "defaultValue": 20
-      },
-      "response_format": {
-        "type": "string",
-        "defaultValue": "json"
-      },
-      "resources": {
-        "type": "array",
-        "defaultValue": [
-          "Patient",
-          "Encounter",
-          "Observation",
-          "Condition"
-        ]
-      }
-    },
-    "activities": [
-      {
-        "name": "ForEach_Resource",
-        "type": "ForEach",
-        "dependsOn": [],
-        "typeProperties": {
-          "isSequential": true,
-          "items": {
-            "value": "@pipeline().parameters.resources",
-            "type": "Expression"
-          },
-          "activities": [
+    "name": "pl_fhir_medallion",
+    "objectId": "95f1151c-9f2c-4d96-923d-97604a645b31",
+    "properties": {
+        "activities": [
             {
-              "name": "Ingest_Raw",
-              "type": "TridentNotebook",
-              "dependsOn": [],
-              "policy": {
-                "timeout": "0.02:00:00",
-                "retry": 1,
-                "retryIntervalInSeconds": 60
-              },
-              "typeProperties": {
-                "notebookId": "<NB_01_INGEST_RAW_ID>",
-                "workspaceId": "<WORKSPACE_ID>",
-                "parameters": {
-                  "resource_type": {
-                    "value": {
-                      "value": "@item()",
-                      "type": "Expression"
+                "name": "ForEach1",
+                "type": "ForEach",
+                "dependsOn": [],
+                "typeProperties": {
+                    "items": {
+                        "value": "@pipeline().parameters.resources",
+                        "type": "Expression"
                     },
-                    "type": "string"
-                  },
-                  "start_date": {
-                    "value": {
-                      "value": "@pipeline().parameters.start_date",
-                      "type": "Expression"
-                    },
-                    "type": "string"
-                  },
-                  "end_date": {
-                    "value": {
-                      "value": "@pipeline().parameters.end_date",
-                      "type": "Expression"
-                    },
-                    "type": "string"
-                  },
-                  "run_id": {
-                    "value": {
-                      "value": "@pipeline().RunId",
-                      "type": "Expression"
-                    },
-                    "type": "string"
-                  },
-                  "max_pages_per_day": {
-                    "value": {
-                      "value": "@pipeline().parameters.max_pages_per_day",
-                      "type": "Expression"
-                    },
-                    "type": "int"
-                  },
-                  "response_format": {
-                    "value": {
-                      "value": "@pipeline().parameters.response_format",
-                      "type": "Expression"
-                    },
-                    "type": "string"
-                  }
+                    "isSequential": true,
+                    "activities": [
+                        {
+                            "name": "Ingest_Raw",
+                            "type": "TridentNotebook",
+                            "dependsOn": [],
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 0,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "notebookId": "14218347-b88b-4e90-8267-03e5a457c239",
+                                "workspaceId": "71997546-61af-484f-a83a-0d37fa700e61",
+                                "parameters": {
+                                    "resource_type": {
+                                        "value": {
+                                            "value": "@item()",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "start_date": {
+                                        "value": {
+                                            "value": "@pipeline().parameters.start_date",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "end_date": {
+                                        "value": {
+                                            "value": "@pipeline().parameters.start_date",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "run_id": {
+                                        "value": {
+                                            "value": "@pipeline().RunId",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "max_pages_per_day": {
+                                        "value": {
+                                            "value": "@pipeline().parameters.max_pages_per_day",
+                                            "type": "Expression"
+                                        },
+                                        "type": "int"
+                                    },
+                                    "response_format": {
+                                        "value": {
+                                            "value": "@pipeline().parameters.response_format",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "name": "Raw_To_Bronze",
+                            "type": "TridentNotebook",
+                            "dependsOn": [
+                                {
+                                    "activity": "Ingest_Raw",
+                                    "dependencyConditions": [
+                                        "Succeeded"
+                                    ]
+                                }
+                            ],
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 0,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "notebookId": "54adc749-dc82-401b-a522-04bd7ca3624a",
+                                "workspaceId": "71997546-61af-484f-a83a-0d37fa700e61",
+                                "parameters": {
+                                    "resource_type": {
+                                        "value": {
+                                            "value": "@item()",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "run_id": {
+                                        "value": {
+                                            "value": "@pipeline().RunId",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        },
+                        {
+                            "name": "Bronze_To_Silver",
+                            "type": "TridentNotebook",
+                            "dependsOn": [
+                                {
+                                    "activity": "Raw_To_Bronze",
+                                    "dependencyConditions": [
+                                        "Succeeded"
+                                    ]
+                                }
+                            ],
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 0,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "typeProperties": {
+                                "notebookId": "8fdb8155-cc32-4ea5-83a3-278a7f1a6613",
+                                "workspaceId": "71997546-61af-484f-a83a-0d37fa700e61",
+                                "parameters": {
+                                    "resource_type": {
+                                        "value": {
+                                            "value": "@item()",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    },
+                                    "run_id": {
+                                        "value": {
+                                            "value": "@pipeline().RunId",
+                                            "type": "Expression"
+                                        },
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    ]
                 }
-              }
             },
             {
-              "name": "Raw_To_Bronze",
-              "type": "TridentNotebook",
-              "dependsOn": [
-                {
-                  "activity": "Ingest_Raw",
-                  "dependencyConditions": [
-                    "Succeeded"
-                  ]
+                "name": "Run_Summary",
+                "type": "TridentNotebook",
+                "dependsOn": [
+                    {
+                        "activity": "ForEach1",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "notebookId": "6c11cd8c-54ff-4b79-9b16-e8e1a327afb3",
+                    "workspaceId": "71997546-61af-484f-a83a-0d37fa700e61",
+                    "parameters": {
+                        "run_id": {
+                            "value": {
+                                "value": "@pipeline().RunId",
+                                "type": "Expression"
+                            },
+                            "type": "string"
+                        }
+                    }
                 }
-              ],
-              "policy": {
-                "timeout": "0.02:00:00",
-                "retry": 1,
-                "retryIntervalInSeconds": 60
-              },
-              "typeProperties": {
-                "notebookId": "<NB_02_RAW_TO_BRONZE_ID>",
-                "workspaceId": "<WORKSPACE_ID>",
-                "parameters": {
-                  "resource_type": {
-                    "value": {
-                      "value": "@item()",
-                      "type": "Expression"
-                    },
-                    "type": "string"
-                  },
-                  "run_id": {
-                    "value": {
-                      "value": "@pipeline().RunId",
-                      "type": "Expression"
-                    },
-                    "type": "string"
-                  }
-                }
-              }
-            },
-            {
-              "name": "Bronze_To_Silver",
-              "type": "TridentNotebook",
-              "dependsOn": [
-                {
-                  "activity": "Raw_To_Bronze",
-                  "dependencyConditions": [
-                    "Succeeded"
-                  ]
-                }
-              ],
-              "policy": {
-                "timeout": "0.02:00:00",
-                "retry": 1,
-                "retryIntervalInSeconds": 60
-              },
-              "typeProperties": {
-                "notebookId": "<NB_03_BRONZE_TO_SILVER_ID>",
-                "workspaceId": "<WORKSPACE_ID>",
-                "parameters": {
-                  "resource_type": {
-                    "value": {
-                      "value": "@item()",
-                      "type": "Expression"
-                    },
-                    "type": "string"
-                  },
-                  "run_id": {
-                    "value": {
-                      "value": "@pipeline().RunId",
-                      "type": "Expression"
-                    },
-                    "type": "string"
-                  }
-                }
-              }
             }
-          ]
-        }
-      },
-      {
-        "name": "Run_Summary",
-        "type": "TridentNotebook",
-        "dependsOn": [
-          {
-            "activity": "ForEach_Resource",
-            "dependencyConditions": [
-              "Succeeded"
-            ]
-          }
         ],
-        "policy": {
-          "timeout": "0.02:00:00",
-          "retry": 1,
-          "retryIntervalInSeconds": 60
-        },
-        "typeProperties": {
-          "notebookId": "<NB_04_RUN_SUMMARY_ID>",
-          "workspaceId": "<WORKSPACE_ID>",
-          "parameters": {
-            "run_id": {
-              "value": {
-                "value": "@pipeline().RunId",
-                "type": "Expression"
-              },
-              "type": "string"
+        "parameters": {
+            "start_date": {
+                "type": "string"
+            },
+            "end_date": {
+                "type": "string"
+            },
+            "max_pages_per_day": {
+                "type": "int",
+                "defaultValue": 20
+            },
+            "response_format": {
+                "type": "string",
+                "defaultValue": "json"
+            },
+            "resources": {
+                "type": "array",
+                "defaultValue": [
+                    "Patient",
+                    "Encounter",
+                    "Observation",
+                    "Condition"
+                ]
             }
-          }
-        }
-      }
-    ]
-  }
+        },
+        "lastModifiedByObjectId": "4586afe8-86ec-45ab-8523-fcd4896eb48c",
+        "lastPublishTime": "2026-12-04T06:47:42Z"
+    }
 }
