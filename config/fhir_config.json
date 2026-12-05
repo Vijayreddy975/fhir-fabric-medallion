@@ -1,0 +1,8 @@
+{
+  "base_url": "https://hapi.fhir.org/baseR4",
+  "page_size": 100,
+  "max_pages_per_day": 20,
+  "default_lookback_days": 3,
+  "request_timeout_sec": 60,
+  "resource_order": ["Patient", "Encounter", "Observation", "Condition"]
+}
